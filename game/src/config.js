@@ -9,8 +9,9 @@ export const FLOOR = { cliff: 560, workshop: 560, lamp: 560 };
 export const STRIP = { y: 644, height: 76 };
 // The dialogue box sits under the HUD at the top, so the keeper and the
 // person he is talking to stay visible while the words are on screen —
-// the scene, not the box, is what the player is looking at.
-export const DIALOGUE = { y: 56, height: 120, x: 120, width: 1040 };
+// the scene, not the box, is what the player is looking at. It stops at
+// x 1000, so on the cliff it never covers the moon or the lamp-room glass.
+export const DIALOGUE = { y: 56, height: 120, x: 120, width: 880 };
 
 // The steamer reaches the reef after this many seconds of play.
 export const SHIP_TIME = 360;

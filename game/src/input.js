@@ -25,7 +25,7 @@ export function attachInput(canvas, world, onAction) {
     mouse.x = p.x;
     mouse.y = p.y;
     mouse.inside = true;
-    if (world.screen === 'play' && !world.dialogue) {
+    if (world.screen === 'play') {
       world.hover = world.hotspotAt(p.x, p.y);
     } else {
       world.hover = null;

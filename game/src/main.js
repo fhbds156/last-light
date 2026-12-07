@@ -125,8 +125,10 @@ function frame(now) {
   } else {
     stride = 0;
   }
-  // The hover follows the mouse even as the world changes under it.
-  if (mouse.inside && world.screen === 'play' && !world.dialogue) {
+  // The hover follows the mouse even as the world changes under it, and
+  // stays on while a dialogue is open: the ring is what says the thing
+  // under the cursor can be used, and a talk should not hide that.
+  if (mouse.inside && world.screen === 'play') {
     world.hover = world.hotspotAt(mouse.x, mouse.y);
   } else {
     world.hover = null;

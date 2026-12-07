@@ -120,14 +120,20 @@ export function stageShot(name, world) {
     for (let i = 0; i < 306; i += 1) world.step(STEP);
     return { screen: world.screen === 'end' ? 'end' : 'play' };
   }
-  // cover: key and oil in the pack, back on the cliff, the clock nearly out.
-  // No talk: the capture moves the mouse onto the steamer, and the game
-  // itself draws the hotspot ring and the label.
+  // cover: key and oil in the pack, back on the cliff, the clock nearly out —
+  // and Tomas talked to again, so his urgent line is open on screen: the
+  // steamer on the rocks, the red clock, the dialogue, and (the capture
+  // puts the mouse on the steamer) the hotspot ring, all in one frame.
+  // The dialogue box stops at x 1000, so the moon and the lamp-room glass
+  // stay visible behind it. No closeDialogue: line 1 stays open.
   clickHotspot(world, 'tomas');
   clickHotspot(world, 'keyHook');
   clickHotspot(world, 'door');
   clickHotspot(world, 'oilCan');
   clickHotspot(world, 'exitDoor');
   fastForward(world, 310);
+  const tomas = world.hotspots().find((h) => h.id === 'tomas');
+  world.clickAt(tomas.x, tomas.y);
+  waitSettled(world, 40);
   return { screen: 'play' };
 }
