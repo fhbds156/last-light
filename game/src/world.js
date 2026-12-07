@@ -11,12 +11,12 @@ export const EVENT_NONE = 0;
 export const EVENT_END = 1;
 
 /** Hotspots for a scene, filtered by what the keeper has already done. */
-function hotspotsFor(scene, flags) {
+function hotspotsFor(scene, flags, shipX, gull) {
   if (scene === 'cliff') {
     const list = [
-      { id: 'ship', x: 330, y: 318, r: 95, label: 'Look at the steamer', action: 'look:ship' },
+      { id: 'ship', x: shipX, y: 318, r: 95, label: 'Look at the steamer', action: 'look:ship' },
       { id: 'tomas', x: 235, y: 498, r: 66, standX: 335, label: 'Talk to Old Tomas', action: 'talk' },
-      { id: 'gull', x: 700, y: 168, r: 46, label: 'Look at the gull', action: 'look:gull' },
+      { id: 'gull', x: gull.x, y: gull.y, r: 46, label: 'Look at the gull', action: 'look:gull' },
       { id: 'lighthouse', x: 1085, y: 285, r: 88, label: 'Look at the lighthouse', action: 'look:lighthouse' },
       { id: 'door', x: 1052, y: 498, r: 62, label: 'Go inside', action: 'exit:workshop' },
     ];
@@ -108,8 +108,16 @@ export class World {
     return 200 + (this.time / SHIP_TIME) * 720;
   }
 
+  /** The gull's drawn position, so its hotspot follows the bird. */
+  get gullPos() {
+    return {
+      x: 700 + Math.sin(this.gullT * 0.16) * 190,
+      y: 168 + Math.sin(this.gullT * 0.55) * 22,
+    };
+  }
+
   hotspots() {
-    return hotspotsFor(this.scene, this.flags);
+    return hotspotsFor(this.scene, this.flags, this.shipX, this.gullPos);
   }
 
   hotspotAt(x, y) {
@@ -260,7 +268,7 @@ export class World {
     }
     if (verb === 'talk') {
       this.flags.metTomas = true;
-      this.openDialogue(tomasLines(this.flags, this.talked));
+      this.openDialogue(tomasLines(this.flags, this.talked, this.timeLeft));
       return;
     }
     if (verb === 'read') {
@@ -377,6 +385,7 @@ export class World {
     if (this.flags.crankFixed && this.flags.lampFilled) return 'Light the lamp — strike a match.';
     if (this.flags.lampFilled) return 'The lamp is full. Free the jammed crank with the wrench.';
     if (this.flags.doorUnlocked) return 'The lamp room is open. Fill the lamp with oil.';
+    if (this.flags.hasKey && this.flags.hasOil) return 'Key and oil in hand. Unlock the lamp-room door with the key.';
     if (this.flags.hasKey) return 'You have the key. The oil can is on the workshop shelf.';
     if (this.flags.metTomas) return 'Take the brass key by the door, then go inside.';
     return 'Talk to Old Tomas — the steamer is coming.';

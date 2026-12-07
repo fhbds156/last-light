@@ -61,12 +61,24 @@ function reachLampReady(world) {
   clickHotspot(world, 'crank');
 }
 
+/** Step the world forward to `target` seconds of clock time (no dialogue open). */
+function fastForward(world, target) {
+  let guard = 0;
+  while (world.time < target && guard < 60 * 400) {
+    guard += 1;
+    world.step(STEP);
+  }
+}
+
 /**
  * Set `world` to the named scene and return the screen to draw.
- * cover: the cliff, keeper beside Tomas with the key and the oil can, Tomas
- * mid-speech. workshop: the bench and shelves, logbook open, pack full.
- * lamp: the lens, the lamp full, the crank free, one match left. end: the
- * light is lit and the steamer is turning away.
+ * cover: the cliff at the last minute — the steamer on the rocks, the clock
+ * red, key and oil in the pack; the capture puts the mouse on the steamer,
+ * so the frame shows the hotspot ring and its label.
+ * workshop: the bench and shelves, logbook open on the order, pack full.
+ * lamp: the flare itself — the match struck, the lens blazing, the beam
+ * turning, sparks rising, the keeper's own words still on screen.
+ * end: the light is lit and the beam has turned onto the steamer.
  */
 export function stageShot(name, world) {
   world.reset();
@@ -78,18 +90,22 @@ export function stageShot(name, world) {
     clickHotspot(world, 'oilCan');
     clickHotspot(world, 'wrench');
     clickHotspot(world, 'drawer');
-    // Leave the logbook open on its first line.
+    // Leave the logbook open on its second line: the order itself.
     const logbook = world.hotspots().find((h) => h.id === 'logbook');
     world.clickAt(logbook.x, logbook.y);
     waitSettled(world, 40);
+    world.advanceDialogue();
     return { screen: 'play' };
   }
   if (name === 'lamp') {
     reachLampReady(world);
-    // Leave the lamp's own words open: oil in, crank free, one match left.
+    // Strike the match on the lamp, then let the flare run half a second:
+    // lens blazing, beam turning, sparks rising, words still on screen.
+    selectItem(world, 'matches');
     const lamp = world.hotspots().find((h) => h.id === 'lamp');
     world.clickAt(lamp.x, lamp.y);
     waitSettled(world, 40);
+    for (let i = 0; i < 30; i += 1) world.step(STEP);
     return { screen: 'play' };
   }
   if (name === 'end') {
@@ -100,16 +116,18 @@ export function stageShot(name, world) {
     for (let i = 0; i < 60 * 12; i += 1) {
       if (world.step(STEP) & EVENT_END) break;
     }
+    // Then let the beam turn until it lands on the steamer.
+    for (let i = 0; i < 306; i += 1) world.step(STEP);
     return { screen: world.screen === 'end' ? 'end' : 'play' };
   }
-  // cover: key and oil in the pack, back on the cliff, Tomas mid-speech.
+  // cover: key and oil in the pack, back on the cliff, the clock nearly out.
+  // No talk: the capture moves the mouse onto the steamer, and the game
+  // itself draws the hotspot ring and the label.
   clickHotspot(world, 'tomas');
   clickHotspot(world, 'keyHook');
   clickHotspot(world, 'door');
   clickHotspot(world, 'oilCan');
   clickHotspot(world, 'exitDoor');
-  const tomas = world.hotspots().find((h) => h.id === 'tomas');
-  world.clickAt(tomas.x, tomas.y);
-  waitSettled(world, 40);
+  fastForward(world, 310);
   return { screen: 'play' };
 }

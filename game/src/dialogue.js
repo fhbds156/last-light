@@ -37,9 +37,21 @@ const TOMAS_REPEAT = {
   3: [['Old Tomas', 'A fine night to be a keeper, Elias. A fine night.']],
 };
 
+/** Stage 1 with the clock nearly out: Tomas can see the steamer on the rocks. */
+const TOMAS_URGENT_1 = [
+  ['Old Tomas', "She's on the rocks, Elias — look at her! Less than a minute before she strikes!"],
+  ['Old Tomas', 'The oil is in your pack. Get up that tower and light her — NOW!'],
+];
+const TOMAS_URGENT_REPEAT_1 = [['Old Tomas', 'Less than a minute, keeper. Up the tower — light her!']];
+
 /** Lines for talking to Tomas now; `talked` is the set of stages already heard. */
-export function tomasLines(flags, talked) {
+export function tomasLines(flags, talked, timeLeft = 360) {
   const stage = tomasStage(flags);
+  if (stage === 1 && timeLeft < 60) {
+    if (talked.has('urgent1')) return TOMAS_URGENT_REPEAT_1;
+    talked.add('urgent1');
+    return TOMAS_URGENT_1;
+  }
   if (talked.has(stage)) return TOMAS_REPEAT[stage];
   talked.add(stage);
   return TOMAS_LINES[stage];
